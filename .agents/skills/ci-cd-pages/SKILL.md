@@ -12,12 +12,14 @@ description: >-
 1. **Job `test-and-verify`** (déclenché sur `push` / `pull_request` vers `main`, et `workflow_dispatch`) :
    - Node.js `24` avec cache `npm`.
    - `npm ci`
-   - `npm run test:unit`
+   - `npm run test:coverage` (exécute `node --test --experimental-test-coverage` et produit `coverage/lcov.info`)
+   - `npm run coverage:badge` (génère localement `coverage/site/badges/coverage.svg` et `coverage/site/index.html`, sans service tiers)
    - `npx playwright install --with-deps --only-shell chromium`
    - `npm run test:e2e` (publie `playwright-report/` en artefact pendant 7 jours en cas d'échec).
-2. **Job `deploy-pages`** (`needs: test-and-verify`) :
-   - Empaquette uniquement le dossier `src/` (`actions/upload-pages-artifact@v5` avec `path: "src"`).
-   - Déploie sur `github-pages` (`actions/deploy-pages@v5`).
+2. **Job `publish-coverage`** (`needs: test-and-verify`, sur `main` hors PR) :
+   - Publie `coverage/site` (`badges/coverage.svg` et `index.html`) sur la branche dédiée `gh-pages` via `JamesIves/github-pages-deploy-action@v4`.
+3. **Job `deploy-pages`** (`needs: test-and-verify`) :
+   - Prépare `_site/` avec `src/` à la racine et `coverage/site/` sous `_site/coverage/`, puis déploie sur `github-pages` (`actions/deploy-pages@v5`).
 
 ## Checklist pré-push / pré-PR
 1. Vérifier que tous les fichiers nécessaires à l'exécution navigateur résident bien dans `src/` et utilisent des chemins relatifs (`./styles.css`, `./app.js`, `./telemetry.js`).

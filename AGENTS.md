@@ -19,6 +19,7 @@ Application web statique (**Vanilla JS**, **ES Modules** sans bundler) simulant 
 - **Runtime** : Node.js `>= 22` (CI sur Node `24`), `"type": "module"` dans `package.json`.
 - **Serveur local** : `npm start` (`http-server src -p 4173 -c-1`, URL `http://127.0.0.1:4173`).
 - **Tests unitaires** : `npm run test:unit` (`node --test tests/unit/*.test.js`).
+- **Couverture & badge** : `npm run test:coverage` puis `npm run coverage:badge` (`scripts/coverage-badge.mjs` génère `coverage/site/badges/coverage.svg` et `coverage/site/index.html` sans service externe).
 - **Tests E2E / Acceptation** : `npm run test:e2e` (`playwright test`, démarre `http-server` via `playwright.config.js`).
 - **Suite complète** : `npm test` (`npm run test:unit && npm run test:e2e`).
 
