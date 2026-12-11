@@ -29,11 +29,15 @@ export function parseTelemetryFrame(rawLine) {
     fields[key] = value;
   }
 
+  for (const requiredField of ["BAT", "TEMP"]) {
+    if (!Object.hasOwn(fields, requiredField) || fields[requiredField].trim() === "") {
+      return { valid: false, error: `Champ ${requiredField} manquant` };
+    }
+  }
+
   const battery = Number(fields.BAT);
   const temp = Number(fields.TEMP);
 
-  // Piège intentionnel : si TEMP est absent (trame tronquée), Number(undefined) -> NaN,
-  // mais on ne bloque pas l'archivage ni l'alerte correctement.
   const alert =
     Number.isNaN(battery) || battery < 20 || Number.isNaN(temp) || temp > 45;
 
